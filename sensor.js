@@ -6,18 +6,18 @@ const USB_FILTERS = [{usbVendorId:0x1a86}, {usbVendorId:0x303a}, {usbVendorId:0x
 const LINE_RE = /up_ms=(\d+)ms seq=(\d+) lux=(-?[\d.]+)lx temp_ds=(-?[\d.]+)C co2=(\d+)ppm hum=(-?[\d.]+)% temp_dht=(-?[\d.]+)C/;
 const M = [
   // Ngưỡng cho nấm bào ngư giai đoạn ra quả, trồng tại nhà (sân thượng, ban công, sân nhỏ).
-  {k:'hum',      name:'Độ ẩm',      unit:'%',   dp:1, c:'#58a6ff', ok:[80,92],    warn:[70,95],   th:0.3},
-  {k:'lux',      name:'Ánh sáng',   unit:'lx',  dp:1, c:'#e3b341', ok:[100,1000], warn:[30,2000], th:3},
-  {k:'co2',      name:'CO₂',        unit:'ppm', dp:0, c:'#a371f7', ok:[400,1000], warn:[400,1500],th:8},
-  // Chỉ dùng nhiệt độ từ DHT22 (đã bỏ thẻ DS18B20).
-  {k:'temp_dht', name:'Nhiệt độ',   unit:'°C',  dp:1, c:'#ff7b72', ok:[22,30],    warn:[18,33],   th:0.2},
+  {k:'hum',      name:'Độ ẩm',    sensor:'DHT22 · GPIO4',       unit:'%',   dp:1, c:'#58a6ff', ok:[80,92],    warn:[70,95],   th:0.3},
+  {k:'lux',      name:'Ánh sáng', sensor:'BH1750 · GPIO7/8',    unit:'lx',  dp:1, c:'#e3b341', ok:[100,1000], warn:[30,2000], th:3},
+  {k:'co2',      name:'CO₂',      sensor:'C8 NDIR · GPIO3',     unit:'ppm', dp:0, c:'#a371f7', ok:[400,1000], warn:[400,1500],th:8},
+  {k:'temp_ds',  name:'Nhiệt độ', sensor:'DS18B20 · GPIO2',     unit:'°C',  dp:2, c:'#ff7b72', ok:[22,30],    warn:[18,33],   th:0.1},
+  {k:'temp_dht', name:'Nhiệt độ', sensor:'DHT22 · GPIO4',       unit:'°C',  dp:1, c:'#f0883e', ok:[22,30],    warn:[18,33],   th:0.2},
 ];
 const N = 60, hist = Object.fromEntries(M.map(m=>[m.k,[]])), el = {};
 let port = null, reader = null, latest = null, lastAt = 0;
 
 for (const m of M){
   const d = document.createElement('div'); d.className='card'; d.style.setProperty('--c', m.c);
-  d.innerHTML = `<div class="n">${m.name}<span class="badge" data-b></span></div>
+  d.innerHTML = `<div class="n">${m.name}<span class="badge" data-b></span></div><div class="src">📟 ${m.sensor}</div>
     <div class="v"><span data-v>--</span><small>${m.unit}</small></div><div class="d" data-d>&nbsp;</div><canvas></canvas>`;
   $('cards').appendChild(d);
   el[m.k] = {card:d, v:d.querySelector('[data-v]'), d:d.querySelector('[data-d]'), b:d.querySelector('[data-b]'), cv:d.querySelector('canvas')};
@@ -66,7 +66,7 @@ function update(s){
 window.__simulate = line => { const s = parse(line); if (s) update(s); return s; };   // để test không cần board
 function renderCompare(){
   const o = window.outdoor, s = latest;
-  const tIn = s ? s.temp_dht : null, hIn = s ? s.hum : null;
+  const tIn = s ? (s.temp_ds ?? s.temp_dht) : null, hIn = s ? s.hum : null;   // ưu tiên DS18B20, lỗi thì dùng DHT22
   const row = (name, a, b, u) => {
     const diff = a!=null && b!=null ? (a-b) : null;
     return `<div class="cmp"><div class="h">${name}</div>

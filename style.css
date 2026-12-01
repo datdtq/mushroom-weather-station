@@ -36,6 +36,7 @@ canvas{width:100%;display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;transition:box-shadow .4s,border-color .4s}
 .card.flash{border-color:var(--c);box-shadow:0 0 0 1px var(--c),0 0 22px -6px var(--c)}
 .card .n{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between}
+.card .src{font-size:11px;color:var(--mute);margin-top:2px;opacity:.85}
 .card .v{font-size:34px;font-weight:650;color:var(--c);font-variant-numeric:tabular-nums}
 .card .v small{font-size:14px;color:var(--mute);margin-left:3px}
 .card .d{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}

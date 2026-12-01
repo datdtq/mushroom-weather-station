@@ -11,7 +11,7 @@ cần API key, deploy lên Vercel không phải cấu hình gì.
   lấy từ BigDataCloud reverse-geocode.
 - Tìm khu vực khác (Open-Meteo Geocoding); bấm 📍 để quay về vị trí hiện tại.
 - Thời tiết hiện tại, biểu đồ 24 giờ (nhiệt độ / độ ẩm / khả năng mưa), dự báo 7 ngày.
-- Cảm biến phòng nấm: độ ẩm, ánh sáng, CO₂, nhiệt độ (DHT22) — cập nhật real-time,
+- Cảm biến phòng nấm: độ ẩm, ánh sáng, CO₂, 2 nhiệt độ (DS18B20, DHT22), mỗi thẻ ghi tên cảm biến và chân GPIO — cập nhật real-time,
   có mũi tên tăng/giảm và nhãn ngưỡng.
 - So sánh nhiệt độ / độ ẩm trong phòng và ngoài trời.
 - **Cảnh báo cho nấm bào ngư trồng tại nhà** (sân thượng, ban công, sân nhỏ):
