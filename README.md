@@ -41,6 +41,33 @@ user's browser and is never uploaded.
 - Audible beep (can be muted), system notification while the tab is hidden, and an alert history.
 - A sensor that fails three samples in a row raises a "signal lost" warning.
 
+**15-minute AI forecast**
+- The seven LightGBM V2-WF models from
+  [oyster_mushroom_iot](https://github.com/datdtq/oyster_mushroom_iot) run in the browser with
+  `onnxruntime-web`. No backend is needed.
+- A **Real-data demo** button replays six hours of recorded data so forecasts appear immediately.
+
+## AI forecast
+
+The models are **classifiers**. From the data up to the current minute, they predict the
+condition of the growing room 15 minutes ahead: three action targets (humidity: hold / mist /
+dehumidify; ventilation; temperature) and four status targets. Their thresholds are the
+labelling thresholds used in training (data percentiles, e.g. humidity 75.16 % / 81.98 %),
+which differ from the recommended thresholds used for alerts.
+
+- `ml-core.js` is a one-to-one port of the backend's `features.py` and `rules.py`. It resamples
+  raw readings to a 1-minute grid and builds 50 features (15-minute means and deltas, 1-hour
+  extremes, 5/10/15-minute lags, 15-minute standard deviation, hour-of-day sin/cos and current
+  rule states). Forecasting starts after 16 continuous minutes; a gap longer than 5 minutes
+  restarts the warm-up.
+- `ml.js` loads the seven ONNX files from `models/`, runs a forecast each time a minute closes
+  and renders the results.
+- Verified against the Python backend on 361 minutes of real data: feature difference
+  ≤ 1e-12, 2,422 of 2,422 predictions identical, probability difference ≤ 2e-9.
+- All five channels are required (DHT22 temperature and humidity, DS18B20, CO₂, lux).
+  `temp_diff = temp_dht − temp_ds` was trained with the DS18B20 inserted in the substrate bag.
+- The demo replays 28 Oct 2026, 05:13–11:13, from `models/replay.json`.
+
 ## Architecture
 
 ```
@@ -138,6 +165,9 @@ and geolocation features for this origin only.
 | `weather.js` | Location detection, Open-Meteo forecast and geocoding, hourly chart |
 | `sensor.js` | Web Serial connection, line parsing, sensor cards, indoor/outdoor comparison |
 | `alerts.js` | Threshold alerts with confirmation, hysteresis, sound and notifications |
+| `ml-core.js` | Feature engineering and rule engine (port of the Python backend) |
+| `ml.js` | Runs the seven ONNX models, forecast panel, demo mode |
+| `models/` | ONNX models, manifest and demo data |
 | `vercel.json` | Deployment headers |
 
 ## Privacy
