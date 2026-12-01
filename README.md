@@ -6,8 +6,10 @@ cần API key, deploy lên Vercel không phải cấu hình gì.
 
 ## Tính năng
 
-- Tìm khu vực bất kỳ (Open-Meteo Geocoding) hoặc dùng vị trí hiện tại; khu vực
-  đã chọn được nhớ lại.
+- Mở web là tự lấy **vị trí hiện tại của máy**: GPS/Wi-Fi của trình duyệt (cần
+  bấm Cho phép), nếu bị từ chối thì đoán theo IP (cấp thành phố). Tên địa danh
+  lấy từ BigDataCloud reverse-geocode.
+- Tìm khu vực khác (Open-Meteo Geocoding); bấm 📍 để quay về vị trí hiện tại.
 - Thời tiết hiện tại, biểu đồ 24 giờ (nhiệt độ / độ ẩm / khả năng mưa), dự báo 7 ngày.
 - Cảm biến phòng nấm: độ ẩm, ánh sáng, CO₂, 2 nhiệt độ — cập nhật real-time,
   có mũi tên tăng/giảm và nhãn ngưỡng.

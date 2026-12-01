@@ -118,13 +118,47 @@ $('q').addEventListener('keydown', e=>{
 });
 $('search').addEventListener('submit', e=>{ e.preventDefault(); if (results.length) pick(results[Math.max(sel,0)]); });
 $('q').addEventListener('blur', ()=> setTimeout(()=> $('suggest').hidden = true, 150));
-$('geo').addEventListener('click', ()=>{
-  if (!navigator.geolocation) return alert('Trình duyệt không hỗ trợ định vị');
-  navigator.geolocation.getCurrentPosition(
-    pos => { const p = {name:'Vị trí của tôi', lat:pos.coords.latitude, lon:pos.coords.longitude}; save(p); loadWeather(p); },
-    err => alert('Không lấy được vị trí: '+err.message));
-});
+// --- Vị trí hiện tại của máy ---
+// 1) GPS/Wi-Fi của trình duyệt (chính xác, cần cho phép) -> 2) theo IP (chỉ cấp thành phố) -> 3) vị trí lần trước.
+let auto = true;                              // true = đang theo vị trí thật; false = người dùng tự chọn khu vực
+async function placeName(lat, lon){
+  try {
+    const r = await fetch('https://api.bigdatacloud.net/data/reverse-geocode-client?'+
+      new URLSearchParams({latitude:lat, longitude:lon, localityLanguage:'vi'}));
+    const j = await r.json();
+    const name = j.city || j.locality || j.principalSubdivision || 'Vị trí của tôi';
+    const sub = [j.locality && j.locality!==name ? j.locality : null, j.principalSubdivision!==name ? j.principalSubdivision : null, j.countryName]
+      .filter(Boolean).join(', ');
+    return {name, sub};
+  } catch { return {name:'Vị trí của tôi', sub:''}; }
+}
+function gps(){
+  return new Promise((ok, fail) => navigator.geolocation
+    ? navigator.geolocation.getCurrentPosition(p => ok(p.coords), fail, {enableHighAccuracy:false, timeout:10000, maximumAge:5*60*1000})
+    : fail(new Error('Không hỗ trợ định vị')));
+}
+async function ipLocation(){
+  const r = await fetch('https://ipwho.is/?lang=vi'); const j = await r.json();
+  if (!j.success) throw new Error(j.message || 'IP lookup failed');
+  return {name:j.city, sub:[j.region, j.country].filter(Boolean).join(', ')+' · theo IP', lat:j.latitude, lon:j.longitude};
+}
+async function locate(){
+  auto = true;
+  $('place').textContent = '📍 Đang xác định vị trí…'; $('placeSub').textContent = '';
+  let p;
+  try {
+    const c = await gps();
+    p = {lat:c.latitude, lon:c.longitude, ...(await placeName(c.latitude, c.longitude))};
+    p.sub = (p.sub ? p.sub+' · ' : '') + `GPS ±${Math.round(c.accuracy)} m`;
+  } catch {
+    try { p = await ipLocation(); } catch { p = loadSaved(); p.sub = (p.sub||'')+' · không lấy được vị trí'; }
+  }
+  p.name = '📍 '+p.name.replace(/^📍 /,'');
+  save(p); loadWeather(p);
+}
+$('geo').addEventListener('click', locate);
+const _pick = pick;
+pick = r => { auto = false; _pick(r); };      // chọn tay -> tạm ngưng theo vị trí, bấm 📍 để quay lại
 
-let current = loadSaved();
-loadWeather(current);
-setInterval(()=> loadWeather(loadSaved()), 10*60*1000);   // làm mới mỗi 10 phút
+locate();                                     // mở web là lấy vị trí hiện tại
+setInterval(()=> auto ? locate() : loadWeather(loadSaved()), 10*60*1000);   // làm mới mỗi 10 phút
