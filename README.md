@@ -1,62 +1,172 @@
 # Mushroom Weather Station
 
-Web tĩnh hiển thị **thời tiết theo khu vực** (Open-Meteo) và **số liệu cảm biến
-ESP32-P4** đọc trực tiếp qua USB bằng Web Serial API. Không cần backend, không
-cần API key, deploy lên Vercel không phải cấu hình gì.
+Real-time monitoring dashboard for small-scale oyster mushroom cultivation. It streams sensor
+readings from an ESP32-P4 board over USB with the Web Serial API and shows them next to outdoor
+weather from Open-Meteo for the user's current location.
 
-## Tính năng
+**Live demo:** https://mushroom-weather-station.vercel.app
 
-- Mở web là tự lấy **vị trí hiện tại của máy**: GPS/Wi-Fi của trình duyệt (cần
-  bấm Cho phép), nếu bị từ chối thì đoán theo IP (cấp thành phố). Tên địa danh
-  lấy từ BigDataCloud reverse-geocode.
-- Tìm khu vực khác (Open-Meteo Geocoding); bấm 📍 để quay về vị trí hiện tại.
-- Thời tiết hiện tại, biểu đồ 24 giờ (nhiệt độ / độ ẩm / khả năng mưa), dự báo 7 ngày.
-- Cảm biến phòng nấm: độ ẩm, ánh sáng, CO₂, 2 nhiệt độ (DS18B20, DHT22), mỗi thẻ ghi tên cảm biến và chân GPIO — cập nhật real-time,
-  có mũi tên tăng/giảm và nhãn ngưỡng.
-- So sánh nhiệt độ / độ ẩm trong phòng và ngoài trời.
-- **Cảnh báo cho nấm bào ngư trồng tại nhà** (sân thượng, ban công, sân nhỏ):
+The site is static: it has no backend, no build step and no API keys. Sensor data stays in the
+user's browser and is never uploaded.
 
-  | Chỉ số | Tốt | Chú ý | Nguy hiểm |
-  |---|---|---|---|
-  | Độ ẩm | 80–92 % | 70–80 % hoặc 92–95 % | < 70 % hoặc > 95 % |
-  | CO₂ | < 1000 ppm | 1000–1500 ppm | > 1500 ppm |
+## Features
 
-  Báo khi 2 mẫu liên tiếp vượt ngưỡng; hết báo khi về hẳn mức tốt (trễ 1,5 % / 60 ppm,
-  tránh nhấp nháy). Mỗi cảnh báo kèm cách xử lý, tiếng bíp (tắt được), thông báo hệ
-  thống khi tab ẩn, và lịch sử cảnh báo. Ngưỡng sửa trong `alerts.js`.
+**Outdoor weather (Open-Meteo)**
+- Detects the device's current location on page load: browser geolocation first, IP-based
+  lookup as fallback. The place name comes from reverse geocoding.
+- Current conditions, a 24-hour chart (temperature, humidity, precipitation probability) and a
+  7-day forecast.
+- Location search with autocomplete. The 📍 button returns to the current location.
+- Refreshes every 10 minutes.
 
-## Kết nối ESP32-P4
+**Indoor sensors (ESP32-P4 over USB)**
+- Five live readings, each card labelled with its sensor and GPIO pin: humidity, light, CO₂,
+  substrate temperature and air temperature.
+- Change indicator against the previous sample, a sparkline of recent readings and a status
+  badge per metric.
+- Indoor vs. outdoor comparison of temperature and humidity.
+- Auto-connect: after the first permission grant, plugging in the board connects without
+  further input. Unplugging is detected and reported.
 
-1. Nạp firmware `esp32-mushroom-monitor` (in dòng `up_ms=... lux=... co2=...` ở 115200 baud).
-2. Mở web bằng **Chrome hoặc Edge trên máy tính** (Web Serial không có trên Firefox/Safari/điện thoại).
-3. Lần đầu: bấm **Kết nối ESP32-P4** → chọn cổng USB (ví dụ `USB-Enhanced-SERIAL CH343`).
-4. Từ lần sau: cắm USB vào là web tự nhận và hiện số liệu.
+**Alerts for oyster mushrooms grown at home** (rooftop, balcony, small yard)
 
-Đóng Arduino Serial Monitor / script khác đang giữ cổng COM trước khi kết nối.
+| Metric | Good | Warning | Critical |
+|---|---|---|---|
+| Relative humidity | 80–92 % | 70–80 % or 92–95 % | < 70 % or > 95 % |
+| CO₂ | < 1000 ppm | 1000–1500 ppm | > 1500 ppm |
 
-## Chạy local
+- An alert is raised after two consecutive out-of-range samples, to filter single noisy reads.
+- Hysteresis (1.5 %RH, 60 ppm) keeps an alert from flickering near a threshold.
+- Each alert includes care advice. When the air is dry, the advice also refers to outdoor weather.
+- Audible beep (can be muted), system notification while the tab is hidden, and an alert history.
+- A sensor that fails three samples in a row raises a "signal lost" warning.
 
-```sh
-python -m http.server 5173
-# mở http://localhost:5173
+## Architecture
+
+```
+ Sensors                      ESP32-P4                    Host computer               Browser (Chrome / Edge)
+┌──────────────────┐        ┌────────────┐  UART0       ┌──────────────┐  USB      ┌──────────────────────────┐
+│ BH1750   (I2C)   │──────► │  firmware  │  115200 8N1  │ CH343 bridge │ ───────►  │ Web Serial API           │
+│ DS18B20  (1-Wire)│──────► │  reads all │ ───────────► │ → virtual    │           │ → line parser (sensor.js)│
+│ C8 CO₂   (UART)  │──────► │  sensors,  │  one text    │   COM port   │           │ → cards, charts, alerts  │
+│ DHT22    (1-wire)│──────► │  prints 1  │  line/~3.4 s └──────────────┘           │                          │
+└──────────────────┘        │  line      │                                         │ Open-Meteo REST (HTTPS)  │
+                            └────────────┘                                         │ → weather.js             │
+                                                                                   └──────────────────────────┘
+                                         Vercel only serves the static files (HTML / CSS / JS).
 ```
 
-Web Serial chỉ hoạt động trên `https://` hoặc `localhost`, nên không mở trực tiếp file `index.html`.
+### Hardware and wiring
 
-## Deploy lên Vercel
+| Sensor | Measures | Protocol | ESP32-P4 pin |
+|---|---|---|---|
+| DHT22 | Air humidity and temperature | Single-wire (DHT) | GPIO4 |
+| BH1750 | Light (lux) | I²C, address 0x23 (bit-banged) | GPIO7 SDA, GPIO8 SCL |
+| C8 NDIR | CO₂ (ppm) | UART 9600 8N1, RX only | GPIO3 |
+| DS18B20 | Substrate temperature | 1-Wire | GPIO2 |
 
-1. Push repo này lên GitHub.
-2. Vercel → **Add New → Project** → import repo.
-3. Framework Preset: **Other**, Build Command để trống, Output Directory để trống (`.`).
-4. Deploy. Mỗi lần push lên `main`, Vercel tự deploy lại.
+The ESP32-P4 has no built-in Wi-Fi or Bluetooth, so this dashboard reads it over USB. Firmware:
+[naoNao89/esp32-mushroom-monitor](https://github.com/naoNao89/esp32-mushroom-monitor)
+(Rust, `esp-hal`, ESP32-P4 rev 1.3).
 
-## Cấu trúc
+### Serial line format
 
-| File | Nội dung |
+The firmware prints one line per measurement cycle at 115200 baud:
+
+```text
+up_ms=12345ms seq=7 lux=171.7lx temp_ds=28.50C co2=427ppm hum=78.4% temp_dht=28.8C
+```
+
+A failed read is reported with a sentinel value instead of dropping the line:
+`lux=-1.0`, `temp_ds=-999.00`, `temp_dht=-999.0`, `hum=-1.0`, `co2=0`. The dashboard shows
+these as sensor errors. Lines that do not match the format appear in the on-page serial log.
+
+## Getting started
+
+### Requirements
+
+- **Chrome or Edge on desktop.** Web Serial is not available in Firefox, Safari or mobile
+  browsers.
+- The page must be served over `https://` or from `localhost`. Opening `index.html` as a file
+  does not work.
+- An ESP32-P4 running the firmware above, connected by USB.
+
+### Connect the board
+
+1. Close any other program holding the serial port (for example, the Arduino Serial Monitor).
+2. Open the dashboard and click **🔌 Kết nối ESP32-P4** (Connect).
+3. Select the board's port, for example `USB-Enhanced-SERIAL CH343`.
+4. Readings appear within a few seconds. Next time, plugging in the board is enough.
+
+Allow location access when prompted for GPS-level accuracy. Without it, the location is
+estimated from the IP address (city level).
+
+### Run locally
+
+```sh
+git clone https://github.com/datdtq/mushroom-weather-station.git
+cd mushroom-weather-station
+python -m http.server 5173
+```
+
+Open http://localhost:5173.
+
+### Deploy to Vercel
+
+1. Import the repository in Vercel (**Add New → Project**).
+2. Framework preset: **Other**. Leave the build command and output directory empty.
+3. Deploy. Every push to `main` redeploys automatically.
+
+`vercel.json` enables clean URLs and sets a `Permissions-Policy` header that allows the serial
+and geolocation features for this origin only.
+
+## Configuration
+
+| What | Where |
 |---|---|
-| `index.html` | Bố cục trang |
-| `style.css` | Giao diện (dark, responsive) |
-| `weather.js` | Gọi Open-Meteo forecast + geocoding, vẽ biểu đồ |
-| `sensor.js` | Web Serial: tự kết nối, parse dòng serial, thẻ cảm biến, so sánh |
+| Alert thresholds, hysteresis, confirmation count, care advice | `alerts.js` (`RULES`, `CONFIRM`) |
+| Card ranges, sensor labels, colours | `sensor.js` (`M`) |
+| Accepted USB vendor IDs (CH34x, Espressif, CP210x, FTDI) | `sensor.js` (`USB_FILTERS`) |
+| Weather variables and refresh interval | `weather.js` |
 
-Dữ liệu thời tiết: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).
+## Project structure
+
+| File | Responsibility |
+|---|---|
+| `index.html` | Page layout |
+| `style.css` | Dark, responsive theme |
+| `weather.js` | Location detection, Open-Meteo forecast and geocoding, hourly chart |
+| `sensor.js` | Web Serial connection, line parsing, sensor cards, indoor/outdoor comparison |
+| `alerts.js` | Threshold alerts with confirmation, hysteresis, sound and notifications |
+| `vercel.json` | Deployment headers |
+
+## Privacy
+
+- Sensor readings are processed only in the browser. They are not sent to any server.
+- Coordinates are sent only to Open-Meteo (forecast), BigDataCloud (place name) and, when
+  geolocation is denied, ipwho.is (IP lookup).
+- The last selected location and the mute setting are kept in the browser's `localStorage`.
+
+## Limitations
+
+- One board per browser tab, and only while the tab is open. Readings are not stored after
+  the tab is closed.
+- No mobile support, since Web Serial is desktop-only.
+- Alert thresholds follow general agronomic guidance for oyster mushrooms in the fruiting stage
+  and should be adjusted for the species and growth stage.
+
+## Related projects
+
+- [oyster_mushroom_iot](https://github.com/datdtq/oyster_mushroom_iot): research repository
+  with the dataset, LightGBM V2-WF action-forecasting models, FastAPI/ONNX backend, Docker
+  Compose deployment and monitoring.
+- [esp32-mushroom-monitor](https://github.com/naoNao89/esp32-mushroom-monitor): ESP32-P4
+  sensor firmware.
+
+## Acknowledgements
+
+Weather data by [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). Reverse geocoding by
+[BigDataCloud](https://www.bigdatacloud.com/). IP geolocation by [ipwho.is](https://ipwho.is/).
+
+Developed as part of the capstone project *Real-time IoT Monitoring and Smart Care System for
+Oyster Mushroom Cultivation in Vietnam using Machine Learning* (FPT University, AIP491).
