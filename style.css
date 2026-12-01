@@ -53,6 +53,28 @@ canvas{width:100%;display:block}
 .log summary{cursor:pointer;color:var(--mute);margin-top:16px;font-size:13px}
 .log pre{max-height:160px;overflow:auto;background:#0b0e13;border-radius:8px;padding:8px;font-size:11px;color:#9aa4b2}
 footer{padding:0 24px 24px}
+.ai-head{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.ai-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.ai-meta{font-size:12px;color:var(--mute);margin-bottom:8px}
+.ai-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.ai-card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.ai-card.act{border-color:#a371f7;box-shadow:0 0 0 1px #a371f7,0 0 20px -8px #a371f7}
+.ai-h{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.ai-v{font-size:22px;font-weight:650}
+.ai-card.act .ai-v{color:#c9a7ff}
+.conf{height:6px;background:#0b0e13;border-radius:99px;overflow:hidden}
+.conf i{display:block;height:100%;background:linear-gradient(90deg,#7c4dff,#a371f7)}
+.ai-status{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.chip{font-size:12px;padding:3px 10px;border-radius:99px;border:1px solid var(--line);background:var(--card)}
+.chip.ok{color:var(--ok)} .chip.off{color:var(--warn)} .chip small{color:var(--mute)}
+.tag{font-size:10px;padding:1px 7px;border-radius:99px;background:#a371f733;color:#c9a7ff;text-transform:none;letter-spacing:0}
+.tag.warn{background:#d2992233;color:var(--warn)}
+.ai-wait{background:var(--card);border-radius:12px;padding:12px 14px;font-size:13px;display:grid;gap:8px}
+.ai-wait .bar{height:6px;background:#0b0e13;border-radius:99px;overflow:hidden}
+.ai-wait .bar i{display:block;height:100%;background:#a371f7}
+.ai-note{font-size:13px;padding:8px 12px;border-radius:10px;background:var(--card);margin-bottom:8px}
+.ai-note.bad{color:var(--bad)}
+select.mini{padding:4px 8px}
 .alerts{display:grid;gap:8px;margin-top:14px}
 .alert{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;border:1px solid}
 .alert .ai{font-size:24px;line-height:1}

@@ -53,6 +53,17 @@
       <button id="notify" class="mini">📣 Bật thông báo hệ thống</button>
     </div>
     <div class="grid" id="cards"></div>
+    <div class="ai-head">
+      <h3>🔮 Dự báo AI · 15 phút tới <span class="muted small" style="text-transform:none;letter-spacing:0">LightGBM V2-WF · ONNX trên trình duyệt</span></h3>
+      <div class="ai-tools">
+        <button id="replay" class="mini">▶ Demo dữ liệu thật</button>
+        <select id="speed" class="mini" title="Tốc độ demo">
+          <option value="1000">1 phút/giây</option><option value="250" selected>4 phút/giây</option><option value="60">16 phút/giây</option>
+        </select>
+        <span id="replayInfo" class="muted small"></span>
+      </div>
+    </div>
+    <div id="ai"></div>
     <h3>So sánh trong nhà / ngoài trời</h3>
     <div class="compare" id="compare"></div>
     <details class="log"><summary>Lịch sử cảnh báo</summary><ul id="alertLog" class="alog"><li class="muted">Chưa có cảnh báo</li></ul></details>
@@ -63,8 +74,11 @@
   Dữ liệu thời tiết: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).
   Kết nối USB qua Web Serial — dữ liệu cảm biến chỉ ở trong trình duyệt của bạn.
 </footer>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
 <script src="weather.js"></script>
 <script src="sensor.js"></script>
 <script src="alerts.js"></script>
+<script src="ml-core.js"></script>
+<script src="ml.js"></script>
 </body>
 </html>
