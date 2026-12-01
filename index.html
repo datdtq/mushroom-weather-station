@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mushroom Weather Station</title>
+<meta name="description" content="Thời tiết theo khu vực (Open-Meteo) kết hợp số liệu cảm biến ESP32-P4 qua USB.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍄</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand">🍄 <b>Mushroom Weather Station</b><span class="sub">Open-Meteo × ESP32-P4</span></div>
+  <form id="search" class="search" autocomplete="off">
+    <input id="q" placeholder="Tìm khu vực: Đà Lạt, Hà Nội, Tokyo…" aria-label="Tìm khu vực">
+    <button type="button" id="geo" title="Vị trí của tôi">📍</button>
+    <ul id="suggest" class="suggest" hidden></ul>
+  </form>
+</header>
+
+<main>
+  <!-- Thời tiết ngoài trời -->
+  <section class="panel" id="weather">
+    <div class="panel-head">
+      <div><h2 id="place">—</h2><div class="muted" id="placeSub">Đang tải…</div></div>
+      <div class="muted small" id="updated"></div>
+    </div>
+    <div class="now">
+      <div class="now-main">
+        <div class="icon" id="wIcon">⛅</div>
+        <div><div class="big" id="wTemp">--°</div><div id="wDesc" class="muted">—</div></div>
+      </div>
+      <div class="stats" id="wStats"></div>
+    </div>
+    <h3>24 giờ tới</h3>
+    <canvas id="hourly" height="170"></canvas>
+    <h3>7 ngày</h3>
+    <div class="days" id="days"></div>
+  </section>
+
+  <!-- Cảm biến trong nhà -->
+  <section class="panel" id="sensor">
+    <div class="panel-head">
+      <div><h2>Cảm biến phòng nấm</h2><div class="muted" id="sStatus">Chưa kết nối thiết bị</div></div>
+      <button id="connect" class="btn">🔌 Kết nối ESP32-P4</button>
+    </div>
+    <div id="noSerial" class="warn" hidden>
+      Trình duyệt này không hỗ trợ Web Serial. Hãy mở bằng <b>Chrome</b> hoặc <b>Edge</b> trên máy tính.
+    </div>
+    <div class="grid" id="cards"></div>
+    <h3>So sánh trong nhà / ngoài trời</h3>
+    <div class="compare" id="compare"></div>
+    <details class="log"><summary>Nhật ký serial</summary><pre id="log"></pre></details>
+  </section>
+</main>
+<footer class="muted small">
+  Dữ liệu thời tiết: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> (CC BY 4.0).
+  Kết nối USB qua Web Serial — dữ liệu cảm biến chỉ ở trong trình duyệt của bạn.
+</footer>
+<script src="weather.js"></script>
+<script src="sensor.js"></script>
+</body>
+</html>
