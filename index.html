@@ -47,9 +47,15 @@
     <div id="noSerial" class="warn" hidden>
       Trình duyệt này không hỗ trợ Web Serial. Hãy mở bằng <b>Chrome</b> hoặc <b>Edge</b> trên máy tính.
     </div>
+    <div class="alerts" id="alerts"></div>
+    <div class="alert-tools">
+      <button id="mute" class="mini">🔔 Âm thanh: bật</button>
+      <button id="notify" class="mini">📣 Bật thông báo hệ thống</button>
+    </div>
     <div class="grid" id="cards"></div>
     <h3>So sánh trong nhà / ngoài trời</h3>
     <div class="compare" id="compare"></div>
+    <details class="log"><summary>Lịch sử cảnh báo</summary><ul id="alertLog" class="alog"><li class="muted">Chưa có cảnh báo</li></ul></details>
     <details class="log"><summary>Nhật ký serial</summary><pre id="log"></pre></details>
   </section>
 </main>
@@ -59,5 +65,6 @@
 </footer>
 <script src="weather.js"></script>
 <script src="sensor.js"></script>
+<script src="alerts.js"></script>
 </body>
 </html>

@@ -14,6 +14,16 @@ cần API key, deploy lên Vercel không phải cấu hình gì.
 - Cảm biến phòng nấm: độ ẩm, ánh sáng, CO₂, 2 nhiệt độ — cập nhật real-time,
   có mũi tên tăng/giảm và nhãn ngưỡng.
 - So sánh nhiệt độ / độ ẩm trong phòng và ngoài trời.
+- **Cảnh báo cho nấm bào ngư trồng tại nhà** (sân thượng, ban công, sân nhỏ):
+
+  | Chỉ số | Tốt | Chú ý | Nguy hiểm |
+  |---|---|---|---|
+  | Độ ẩm | 80–92 % | 70–80 % hoặc 92–95 % | < 70 % hoặc > 95 % |
+  | CO₂ | < 1000 ppm | 1000–1500 ppm | > 1500 ppm |
+
+  Báo khi 2 mẫu liên tiếp vượt ngưỡng; hết báo khi về hẳn mức tốt (trễ 1,5 % / 60 ppm,
+  tránh nhấp nháy). Mỗi cảnh báo kèm cách xử lý, tiếng bíp (tắt được), thông báo hệ
+  thống khi tab ẩn, và lịch sử cảnh báo. Ngưỡng sửa trong `alerts.js`.
 
 ## Kết nối ESP32-P4
 

@@ -5,11 +5,12 @@ const $ = id => document.getElementById(id);
 const USB_FILTERS = [{usbVendorId:0x1a86}, {usbVendorId:0x303a}, {usbVendorId:0x10c4}, {usbVendorId:0x0403}]; // CH34x, Espressif, CP210x, FTDI
 const LINE_RE = /up_ms=(\d+)ms seq=(\d+) lux=(-?[\d.]+)lx temp_ds=(-?[\d.]+)C co2=(\d+)ppm hum=(-?[\d.]+)% temp_dht=(-?[\d.]+)C/;
 const M = [
-  {k:'hum',      name:'Độ ẩm',      unit:'%',   dp:1, c:'#58a6ff', ok:[80,95],    warn:[70,98],   th:0.3},
+  // Ngưỡng cho nấm bào ngư giai đoạn ra quả, trồng tại nhà (sân thượng, ban công, sân nhỏ).
+  {k:'hum',      name:'Độ ẩm',      unit:'%',   dp:1, c:'#58a6ff', ok:[80,92],    warn:[70,95],   th:0.3},
   {k:'lux',      name:'Ánh sáng',   unit:'lx',  dp:1, c:'#e3b341', ok:[100,1000], warn:[30,2000], th:3},
-  {k:'co2',      name:'CO₂',        unit:'ppm', dp:0, c:'#a371f7', ok:[400,1000], warn:[400,2000],th:8},
-  {k:'temp_ds',  name:'Nhiệt độ',   unit:'°C',  dp:2, c:'#ff7b72', ok:[20,28],    warn:[16,32],   th:0.1},
-  {k:'temp_dht', name:'Nhiệt độ 2', unit:'°C',  dp:1, c:'#f0883e', ok:[20,28],    warn:[16,32],   th:0.2},
+  {k:'co2',      name:'CO₂',        unit:'ppm', dp:0, c:'#a371f7', ok:[400,1000], warn:[400,1500],th:8},
+  {k:'temp_ds',  name:'Nhiệt độ',   unit:'°C',  dp:2, c:'#ff7b72', ok:[22,30],    warn:[18,33],   th:0.1},
+  {k:'temp_dht', name:'Nhiệt độ 2', unit:'°C',  dp:1, c:'#f0883e', ok:[22,30],    warn:[18,33],   th:0.2},
 ];
 const N = 60, hist = Object.fromEntries(M.map(m=>[m.k,[]])), el = {};
 let port = null, reader = null, latest = null, lastAt = 0;
@@ -60,7 +61,9 @@ function update(s){
     spark(m);
   }
   renderCompare();
+  window.dispatchEvent(new CustomEvent('sample', {detail:s}));   // alerts.js lắng nghe
 }
+window.__simulate = line => { const s = parse(line); if (s) update(s); return s; };   // để test không cần board
 function renderCompare(){
   const o = window.outdoor, s = latest;
   const tIn = s ? (s.temp_ds ?? s.temp_dht) : null, hIn = s ? s.hum : null;
