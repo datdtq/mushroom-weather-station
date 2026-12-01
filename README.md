@@ -24,27 +24,6 @@ cần API key, deploy lên Vercel không phải cấu hình gì.
   Báo khi 2 mẫu liên tiếp vượt ngưỡng; hết báo khi về hẳn mức tốt (trễ 1,5 % / 60 ppm,
   tránh nhấp nháy). Mỗi cảnh báo kèm cách xử lý, tiếng bíp (tắt được), thông báo hệ
   thống khi tab ẩn, và lịch sử cảnh báo. Ngưỡng sửa trong `alerts.js`.
-- **Dự báo AI 15 phút tới**: 7 mô hình LightGBM V2-WF của đồ án
-  ([oyster_mushroom_iot](https://github.com/datdtq/oyster_mushroom_iot)) chạy ngay trên trình
-  duyệt bằng `onnxruntime-web`, không cần backend.
-
-## Dự báo AI
-
-Mô hình là bộ **phân loại**: từ dữ liệu đến phút hiện tại, dự báo 15 phút nữa phòng nấm cần
-hành động gì (độ ẩm: giữ nguyên / phun sương / giảm ẩm; thông gió; nhiệt độ) và 4 trạng thái.
-Ngưỡng là ngưỡng gán nhãn lúc train (phân vị dữ liệu: độ ẩm 75,16 % / 81,98 %, …), khác với
-ngưỡng khuyến nghị dùng cho khung cảnh báo.
-
-- `ml-core.js` port 1-1 `backend/app/features.py` + `rules.py`: gom mẫu thô thành lưới 1 phút,
-  50 đặc trưng (trung bình 15′, delta 15′, cực trị 1 h, lag 5/10/15, std 15′, giờ sin/cos,
-  trạng thái luật hiện tại). Cần ≥ 16 phút liên tục mới dự báo; khoảng trống > 5 phút = bắt đầu lại.
-- `ml.js` tải 7 file ONNX trong `models/`, chạy dự báo mỗi khi đóng 1 phút, hiển thị kết quả.
-- Đã đối chiếu với backend Python trên 361 phút dữ liệu thật: đặc trưng lệch ≤ 1e-12,
-  2.422/2.422 dự báo trùng khớp, xác suất lệch ≤ 2e-9.
-- Cần đủ 5 kênh (DHT22 nhiệt độ + độ ẩm, DS18B20, CO₂, lux); `temp_diff = temp_dht − temp_ds`
-  được train khi DS18B20 cắm trong bịch phôi.
-- Nút **Demo dữ liệu thật** phát lại 6 giờ dữ liệu ngày 28/10/2026 (05:13–11:13, `models/replay.json`)
-  để xem dự báo ngay mà không phải chờ 16 phút.
 
 ## Kết nối ESP32-P4
 
@@ -79,9 +58,5 @@ Web Serial chỉ hoạt động trên `https://` hoặc `localhost`, nên không
 | `style.css` | Giao diện (dark, responsive) |
 | `weather.js` | Gọi Open-Meteo forecast + geocoding, vẽ biểu đồ |
 | `sensor.js` | Web Serial: tự kết nối, parse dòng serial, thẻ cảm biến, so sánh |
-| `alerts.js` | Cảnh báo độ ẩm / CO₂ theo ngưỡng khuyến nghị |
-| `ml-core.js` | Tính đặc trưng + hệ luật (port từ backend Python) |
-| `ml.js` | Chạy 7 model ONNX, khung dự báo AI, chế độ demo |
-| `models/` | 7 model ONNX, manifest, dữ liệu demo |
 
 Dữ liệu thời tiết: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0).

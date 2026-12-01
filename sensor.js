@@ -63,7 +63,7 @@ function update(s){
   renderCompare();
   window.dispatchEvent(new CustomEvent('sample', {detail:s}));   // alerts.js lắng nghe
 }
-window.__simulate = (line, extra) => { const s = parse(line); if (s) update(Object.assign(s, extra)); return s; };   // demo / test không cần board
+window.__simulate = line => { const s = parse(line); if (s) update(s); return s; };   // để test không cần board
 function renderCompare(){
   const o = window.outdoor, s = latest;
   const tIn = s ? (s.temp_ds ?? s.temp_dht) : null, hIn = s ? s.hum : null;   // ưu tiên DS18B20, lỗi thì dùng DHT22
